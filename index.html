@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калкулатор</title>
+</head>
+<body>
+
+<style>
+  body {
+    margin: 0;
+    background: #f1f5f9;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  .site-header {
+    padding: 28px 16px 36px;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #ffffff;
+    text-align: center;
+  }
+  .site-header h1 {
+    margin: 0 0 24px;
+    font-size: 32px;
+    letter-spacing: .5px;
+  }
+  .cal-wrap {
+    max-width: 460px;
+    margin: 0 auto;
+    text-align: left;
+    padding: 20px;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 6px 24px rgba(30, 41, 59, 0.12);
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .cal-head label { font-weight: 600; color: #1e293b; }
+  .cal-head select {
+    flex: 1;
+    padding: 8px 12px;
+    font-size: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    cursor: pointer;
+  }
+  .cal-head select:focus { outline: 2px solid #3b82f6; outline-offset: 1px; }
+  .kids {
+    margin: 0 0 16px;
+    padding: 0;
+    border: none;
+  }
+  .kids legend {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #1e293b;
+  }
+  .kids-options { display: flex; gap: 8px; }
+  .kids-options label { flex: 1; cursor: pointer; }
+  .kids-options input {
+    position: absolute;
+    opacity: 0;
+  }
+  .kids-options span {
+    display: block;
+    padding: 8px 10px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e3a8a;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    transition: background .15s, border-color .15s;
+  }
+  .kids-options label:hover span { background: #eff6ff; }
+  .kids-options input:checked + span {
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #ffffff;
+  }
+  .kids-options input:focus-visible + span { outline: 2px solid #3b82f6; outline-offset: 1px; }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .cal-dow {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    padding: 4px 0;
+  }
+  .cal-dow.weekend { color: #e11d48; }
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    user-select: none;
+  }
+  .cal-day.work {
+    background: #eff6ff;
+    color: #1e3a8a;
+    border-color: #dbeafe;
+    cursor: pointer;
+    transition: transform .1s, background .15s;
+  }
+  .cal-day.work:hover { background: #dbeafe; transform: translateY(-1px); }
+  .cal-day.work.selected {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #1d4ed8;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, .35);
+  }
+  .cal-day.weekend {
+    background: #fff1f2;
+    color: #fda4af;
+    cursor: not-allowed;
+  }
+  .cal-result {
+    margin: 18px 0 0;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 16px;
+  }
+  .cal-result { padding: 14px 16px; }
+  .cal-result .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px dashed #cbd5e1;
+  }
+  .cal-result .row span:last-child { font-weight: 600; color: #1e293b; }
+  .cal-result .row.total {
+    margin-top: 6px;
+    padding-top: 10px;
+    border-bottom: none;
+    border-top: 2px solid #2563eb;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .cal-result .row.total span:last-child { font-size: 22px; color: #2563eb; }
+  .cal-result .row[hidden] { display: none; }
+</style>
+
+<header class="site-header">
+  <h1>Калкулатор</h1>
+
+<div class="cal-wrap">
+  <div class="cal-head">
+    <label for="cal-month">Месец:</label>
+    <select id="cal-month">
+      <option value="0">Януари</option>
+      <option value="1">Февруари</option>
+      <option value="2">Март</option>
+      <option value="3">Април</option>
+      <option value="4">Май</option>
+      <option value="5">Юни</option>
+      <option value="6">Юли</option>
+      <option value="7">Август</option>
+      <option value="8">Септември</option>
+      <option value="9">Октомври</option>
+      <option value="10">Ноември</option>
+      <option value="11">Декември</option>
+    </select>
+  </div>
+  <fieldset class="kids">
+    <legend>Брой деца</legend>
+    <div class="kids-options">
+      <label><input type="radio" name="kids" value="11" checked><span>11</span></label>
+      <label><input type="radio" name="kids" value="10"><span>10</span></label>
+      <label><input type="radio" name="kids" value="less10"><span>По-малко от 10</span></label>
+    </div>
+  </fieldset>
+  <div class="cal-grid" id="cal-grid"></div>
+  <div class="cal-result">
+    <div class="row"><span>Брой работни дни:</span><span id="r-days">0</span></div>
+    <div class="row"><span>Осигуровки:</span><span id="r-insurance"></span></div>
+    <div class="row"><span>Платен отпуск:</span><span id="r-leave"></span></div>
+    <div class="row"><span>Надници:</span><span id="r-wages"></span></div>
+    <div class="row" id="row-bonus1" hidden><span>Бонус 1:</span><span id="r-bonus1"></span></div>
+    <div class="row" id="row-bonus2" hidden><span>Бонус 2:</span><span id="r-bonus2"></span></div>
+    <div class="row total"><span>Общо:</span><span id="r-total"></span></div>
+  </div>
+</div>
+</header>
+
+<script>
+  (function () {
+    var YEAR = 2027;
+    var DOW = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
+    var select = document.getElementById("cal-month");
+    var grid = document.getElementById("cal-grid");
+    var WORK_DAY = 40;      // надник, €
+    var INSURANCE = 204;    // осигуровки на месец, €
+    var BONUS1 = 55;        // при 10 или 11 деца
+    var BONUS2 = 115;       // само при 11 деца
+    var count = 0;
+
+    function $(id) { return document.getElementById(id); }
+    function money(v) { return v.toFixed(2).replace(".", ",") + " €"; }
+
+    function update() {
+      var kids = document.querySelector('input[name="kids"]:checked').value;
+      var leave = (WORK_DAY * 20) / 12;
+      var wages = WORK_DAY * count;
+      var hasB1 = kids === "10" || kids === "11";
+      var hasB2 = kids === "11";
+      var total = INSURANCE + leave + wages + (hasB1 ? BONUS1 : 0) + (hasB2 ? BONUS2 : 0);
+
+      $("r-days").textContent = count;
+      $("r-insurance").textContent = money(INSURANCE);
+      $("r-leave").textContent = money(leave);
+      $("r-wages").textContent = money(wages);
+      $("r-bonus1").textContent = money(BONUS1);
+      $("r-bonus2").textContent = money(BONUS2);
+      $("row-bonus1").hidden = !hasB1;
+      $("row-bonus2").hidden = !hasB2;
+      $("r-total").textContent = money(total);
+    }
+
+    function render() {
+      count = 0;
+      update();
+      grid.innerHTML = "";
+      var month = Number(select.value);
+
+      DOW.forEach(function (name, i) {
+        var h = document.createElement("div");
+        h.className = "cal-dow" + (i >= 5 ? " weekend" : "");
+        h.textContent = name;
+        grid.appendChild(h);
+      });
+
+      // Monday-first offset (JS getDay: 0 = Sunday)
+      var offset = (new Date(YEAR, month, 1).getDay() + 6) % 7;
+      for (var i = 0; i < offset; i++) grid.appendChild(document.createElement("div"));
+
+      var days = new Date(YEAR, month + 1, 0).getDate();
+      for (var d = 1; d <= days; d++) {
+        var cell = document.createElement("div");
+        var isWeekend = (offset + d - 1) % 7 >= 5;
+        cell.className = "cal-day " + (isWeekend ? "weekend" : "work");
+        cell.textContent = d;
+        if (!isWeekend) {
+          cell.addEventListener("click", function () {
+            this.classList.toggle("selected");
+            count += this.classList.contains("selected") ? 1 : -1;
+            update();
+          });
+        }
+        grid.appendChild(cell);
+      }
+    }
+
+    select.addEventListener("change", render);
+    document.querySelectorAll('input[name="kids"]').forEach(function (r) {
+      r.addEventListener("change", update);
+    });
+    render();
+  })();
+</script>
+
+</body>
+</html>
